@@ -1,0 +1,132 @@
+# OpenCode-Environment
+
+Dies ist eine OpenCode-Projektumgebung (`opencode.ai`) – ein KI-gestützter Coding-Assistant mit Plugin-Architektur. Die Konfiguration und Erweiterungen werden deklarativ über Dateien im Projektverzeichnis gesteuert.
+
+## Projektstruktur
+
+```
+.
+├── opencode.json                     # Hauptkonfiguration von OpenCode
+├── opencode.example.json             # Vollständiges JSON-Schema als Referenz
+├── tui.json                          # Konfiguration des Terminal-UI (TUI)
+├── tui.example.json                  # Vollständiges TUI-JSON-Schema als Referenz
+│
+└── .opencode/                        # Erweiterungen und Kernkonfiguration
+    ├── package.json                  # Abhängigkeiten: @opencode-ai/plugin, solid-js
+    ├── .gitignore                    # Ignoriert node_modules, lockfiles, .gitignore
+    │
+    ├── agents/                       # Eigene KI-Agenten
+    ├── commands/                     # Eigene Slash-Commands
+    ├── plugins/                      # TypeScript-Plugins (Bündel von Tools/Hooks)
+    ├── skills/                       # Wiederverwendbare Skill-Anleitungen
+    ├── tools/                        # Einzelne TypeScript-Tools
+    └── tui/                          # TUI-Erweiterungen (Terminal-UI-Plugins)
+```
+
+## Dateibeschreibung
+
+### `opencode.json`
+Die aktive OpenCode-Konfiguration. Definiert u.a.:
+- **`model`** – Standard-KI-Modell (z.B. `"anthropic/claude-sonnet-4-5"`)
+- **`server.port`** – Port für den OpenCode-Server
+- **`autoupdate`** – Automatische Updates (`true` / `false` / `"notify"`)
+- Alle weiteren Optionen sind im `opencode.example.json` dokumentiert.
+
+### `opencode.example.json`
+Das vollständige JSON-Schema (Draft 2020-12) mit allen konfigurierbaren Eigenschaften: Shell, Loglevel, Server, Commands, Skills, Referenzen, File-Watcher, Snapshots, Plugins, Provider, MCP-Server, LSP, Formatter, Berechtigungen (`permission`), Tool-Output, Kontext-Kompaktierung (`compaction`), Experimentelle Features und mehr. Dient als Referenzdokument.
+
+### `tui.json`
+Konfiguration des Terminal User Interface:
+- **`theme`** – Farbtheme
+- **`keybinds`** – Tastaturbelegungen (z.B. `app_exit`, `diff_toggle`, `help_show`)
+- **`scroll_speed`** / **`scroll_acceleration`** – Scrollverhalten
+- **`mouse`** – Mausunterstützung
+- **`attention`** – Benachrichtigungen bei abgeschlossenen Tasks
+
+### `tui.example.json`
+Das vollständige Schema für `tui.json` mit allen konfigurierbaren Tastaturkürzeln und Theme-Optionen.
+
+### `.opencode/`
+Enthält alle Erweiterungen des Projekts. Jeder Unterordner hat einen eigenen Zweck:
+
+| Ordner | Zweck | Dateiformat |
+|---|---|---|
+| `agents/` | Eigene KI-Agenten mit System-Prompt | `.md` mit YAML-Frontmatter |
+| `commands/` | Slash-Commands mit `$ARGUMENTS`-Template | `.md` mit YAML-Frontmatter |
+
+| `skills/` | Wiederverwendbare Anleitungen für die KI | `SKILL.md` mit YAML-Frontmatter |
+| `tools/` | Einzelne Tools (KI-rufbare Funktionen) | `.ts` (TypeScript) |
+| `plugins/` | Gebündelte Tools & Hooks | `.ts` (TypeScript) |
+| `tui/` | Terminal-UI-Erweiterungen (SolidJS) | `.ts` (TypeScript) |
+
+### `.opencode/package.json`
+Definiert die zwei Kernabhängigkeiten:
+- **`@opencode-ai/plugin`** – Das Plugin-SDK (Stellt `tool()`, `Plugin`-Typ und Helfer bereit)
+- **`solid-js`** – Reactive UI-Bibliothek für TUI-Plugins
+
+## Konventionen
+
+### Agenten, Commands, Skills
+- **Format**: Markdown-Dateien mit **YAML-Frontmatter** (zwischen `---`).
+- **Frontmatter-Felder**:
+  - Agent: `description`, `mode`, `model`
+  - Command: `description` (Body nutzt `$ARGUMENTS` als Platzhalter)
+  - Skill: `name`, `description`
+- **Body**: Der eigentliche Inhalt (System-Prompt, Anleitung, Command-Text).
+- **Benennung**: Dateiname entspricht dem Agent-/Command-/Skill-Namen.
+
+### Tools
+- **Format**: TypeScript-Module, die `tool()` aus `@opencode-ai/plugin` verwenden.
+- **Struktur**:
+  ```ts
+  import { tool } from "@opencode-ai/plugin"
+  export default tool({
+    description: "Beschreibung des Tools",
+    args: {
+      param: tool.schema.number().describe("Beschreibung"),
+    },
+    async execute({ param }) {
+      return String(param)
+    },
+  })
+  ```
+- Args werden mit Zod-ähnlichem Schema (`tool.schema`) definiert.
+- `execute()` gibt einen String zurück.
+
+### Plugins
+- **Format**: TypeScript-Module mit **benanntem Export** vom Typ `Plugin`.
+- Plugins bündeln mehrere Tools unter einem Namen.
+- **Struktur**:
+  ```ts
+  import { type Plugin, tool } from "@opencode-ai/plugin"
+  export const MeinPlugin: Plugin = async () => {
+    return {
+      tool: {
+        toolName: tool({ /* ... */ })
+      }
+    }
+  }
+  ```
+
+### TUI-Plugins
+- **Format**: TypeScript-Module mit Zugriff auf die `TuiPlugin`-API.
+- Können Keymaps registrieren, Command-Palette-Einträge hinzufügen und SolidJS-Komponenten rendern (`createComponent`).
+- Nutzen den TUI-Kontext für Dialoge, Benachrichtigungen, Datei-Watching und Shell-Integration.
+
+### Allgemein
+- **Sprache**: Inhalte sind auf **Deutsch** verfasst.
+- **Module**: ES Modules (`import`/`export`).
+- **Typisierung**: TypeScript mit strikten Typannotationen.
+- **Referenzdateien**: `example.*`-Dateien dienen als Vorlagen/Dokumentation und sind nicht aktiv.
+
+## Technologie-Stack
+
+| Technologie | Rolle |
+|---|---|
+| TypeScript | Plugin-/Tool-/TUI-Code |
+| JSON | Konfiguration & Schemas |
+| Markdown + YAML | Agenten, Commands, Skills |
+| SolidJS | TUI-Komponenten |
+| @opencode-ai/plugin | Plugin-SDK |
+| Zod | Schema-Validierung (Tool-Args) |
+| Node.js | Runtime |
