@@ -1,0 +1,310 @@
+{
+  // =================================================================
+  //  opencode.jsonc  –  OpenCode-Konfiguration (Template)
+  //  Konfig-Version: 1.18.14
+  // =================================================================
+  //  Diese Datei ist eine "schöne" Referenz mit PLATZHALTERN:
+  //  Jede mögliche Option ist dokumentiert. Die aktiven Werte sind
+  //  real und funktionieren sofort, alle Alternativen/Platzhalter
+  //  sind auskommentiert und lassen sich einfach aktivieren.
+  //
+  //  Docs:
+  //    Config   https://opencode.ai/docs/config/
+  //    LSP      https://opencode.ai/docs/lsp/
+  //    TUI      https://opencode.ai/docs/tui/
+  //
+  //  Wichtig:
+  //    - Änderungen greifen erst nach einem Neustart von opencode.
+  //    - Keine Secrets direkt eintragen – {env:VAR} oder {file:...} nutzen.
+  //    - Das Schema ist unter https://opencode.ai/config.json verfügbar.
+  // =================================================================
+
+  // Schema für Validierung & Autovervollständigung im Editor
+  "$schema": "https://opencode.ai/config.json",
+
+  // ----------------------------------------------------------------
+  //  MODELLE
+  // ----------------------------------------------------------------
+  // Hauptmodell, Format: "provider/modell-id"
+  "model": "anthropic/claude-sonnet-4-5",
+
+  // Kleines, günstiges Modell für Titel-Erzeugung u.ä.
+  // "small_model": "anthropic/claude-haiku-4-5",
+
+  // ----------------------------------------------------------------
+  //  ALLGEMEINES
+  // ----------------------------------------------------------------
+
+  // Anzeigename statt System-Username
+  // "username": "MEIN_NAME",
+
+  // Shell für Terminal & bash-Tool (wird sonst automatisch erkannt)
+  // "shell": "/bin/zsh",
+
+  // Log-Level: DEBUG | INFO | WARN | ERROR
+  // "logLevel": "INFO",
+
+  // Auto-Update: true | false | "notify"
+  "autoupdate": false,
+
+  // Snapshot-Tracking für Undo/Revert (Default: true)
+  // "snapshot": true,
+
+  // Session-Sharing: "manual" | "auto" | "disabled"
+  // "share": "manual",
+
+  // Standard-Agent (muss primary sein): "build" | "plan" | eigener
+  // "default_agent": "build",
+
+  // Wie tief Subagenten Subagenten starten dürfen (Default: 1)
+  // "subagent_depth": 1,
+
+  // Zusätzliche Instructions-Dateien/Globs
+  // "instructions": ["AGENTS.md", "docs/style.md"],
+
+  // Enterprise-URL (nur für Managed-Umgebungen)
+  // "enterprise": { "url": "https://enterprise.example.com" },
+
+  // ----------------------------------------------------------------
+  //  SERVER  (opencode serve / opencode web)
+  // ----------------------------------------------------------------
+  "server": {
+    "port": 4096
+    // "hostname": "0.0.0.0",
+    // "mdns": true,
+    // "mdnsDomain": "meinprojekt.local",
+    // "cors": ["http://localhost:5173"]
+  },
+
+  // =================================================================
+  //  LSP-SERVER  (war bisher KOMPLETT VERMISST!)
+  // =================================================================
+  //  false  => alles aus (Default)
+  //  true   => alle eingebauten LSP-Server aktivieren  <-- jetzt aktiv
+  //  Objekt => eingebaute behalten, aber überschreiben/deaktivieren
+  "lsp": true
+
+  //  Ausführliche LSP-Konfiguration statt "lsp": true:
+  //  "lsp": {
+  //    // Eingebaute Server (Auszug): typescript, bash, clangd, csharp,
+  //    // clojure-lsp, dart, deno, elixir-ls, eslint, fsharp, gleam,
+  //    // gopls, hls, jdtls, julials, kotlin-ls, lua-ls, nixd, ocaml-lsp,
+  //    // oxlint, php-intelephense, prisma, pyright, razor, ruby-lsp,
+  //    // rust, sourcekit-lsp, svelte, terraform, tinymist, vue, yaml-ls,
+  //    // zls, ...
+  //
+  //    // Eingebauten Server anpassen (alle Felder optional):
+  //    "typescript": {
+  //      "disabled": false,                          // true => Server aus
+  //      "command": ["typescript-language-server", "--stdio"],
+  //      "extensions": [".ts", ".tsx", ".js", ".jsx"],
+  //      "env": { "NODE_ENV": "development" },       // Umgebungsvariablen
+  //      "initialization": {                         // initialize-Optionen
+  //        "preferences": { "includeCompletionsForModuleExports": true }
+  //      }
+  //    },
+  //
+  //    // Einzelnen Server ausschalten:
+  //    "eslint": { "disabled": true },
+  //
+  //    // Eigener / Custom LSP-Server:
+  //    "custom-lsp": {
+  //      "command": ["mein-lsp", "--stdio"],
+  //      "extensions": [".custom"],
+  //      "env": { "MEIN_KEY": "wert" },
+  //      "initialization": { "option": "wert" }
+  //    }
+  //  },
+
+  // ----------------------------------------------------------------
+  //  PROVIDER & MODELL-OVERRIDES
+  // ----------------------------------------------------------------
+  //  Eigene Provider-Konfiguration; Secrets via {env:VAR} oder {file:...}
+  //  "provider": {
+  //    "anthropic": {
+  //      "options": {
+  //        "apiKey": "{env:ANTHROPIC_API_KEY}",
+  //        "baseURL": "https://api.example.com",
+  //        "timeout": 600000,
+  //        "headerTimeout": 30000,
+  //        "chunkTimeout": 30000,
+  //        "setCacheKey": true
+  //      }
+  //    }
+  //  },
+
+  //  Provider-Auswahl:
+  //  "enabled_providers": ["anthropic", "openai"],
+  //  "disabled_providers": ["gemini"],
+
+  // ----------------------------------------------------------------
+  //  AGENTS  (oder als Datei in .opencode/agents/<name>.md)
+  // ----------------------------------------------------------------
+  //  "agent": {
+  //    "code-reviewer": {
+  //      "description": "Prüft Code auf Best Practices",
+  //      "mode": "subagent",           // subagent | primary | all
+  //      "model": "anthropic/claude-sonnet-4-5",
+  //      "temperature": 0.2,
+  //      "top_p": 0.9,
+  //      "prompt": "Du bist ein strenger Code-Reviewer. ...",
+  //      "permission": { "edit": "deny" },
+  //      "color": "#FF5733",           // Hex oder "primary"|"warning"|...
+  //      "steps": 50,                  // max. Iterationen
+  //      "disable": false,
+  //      "hidden": false,
+  //      "options": {}
+  //    }
+  //  },
+
+  // ----------------------------------------------------------------
+  //  COMMANDS  (oder als Datei in .opencode/commands/<name>.md)
+  // ----------------------------------------------------------------
+  //  "command": {
+  //    "test": {
+  //      "template": "Führe die Tests aus und erkläre Fehler. $ARGUMENTS",
+  //      "description": "Tests ausführen",
+  //      "agent": "build",
+  //      "model": "anthropic/claude-haiku-4-5"
+  //    }
+  //  },
+
+  // ----------------------------------------------------------------
+  //  MCP-SERVER
+  // ----------------------------------------------------------------
+  //  "mcp": {
+  //    "mein-lokaler": {
+  //      "type": "local",
+  //      "command": ["npx", "-y", "mein-mcp-server"],
+  //      "cwd": ".",
+  //      "environment": { "API_KEY": "{env:API_KEY}" },
+  //      "enabled": true,
+  //      "timeout": 5000
+  //    },
+  //    "mein-remote": {
+  //      "type": "remote",
+  //      "url": "https://mcp.example.com",
+  //      "headers": { "Authorization": "Bearer {env:TOKEN}" },
+  //      "enabled": true,
+  //      "oauth": { "clientId": "PLATZHALTER", "scope": "PLATZHALTER" },
+  //      "timeout": 5000
+  //    }
+  //  },
+
+  // ----------------------------------------------------------------
+  //  FORMATTER
+  // ----------------------------------------------------------------
+  //  true  => eingebaute Formatter aktivieren
+  //  false => deaktivieren (Default)
+  //  Objekt => eingebaute behalten + anpassen / eigene hinzufügen
+  //  "formatter": {
+  //    "prettier": { "disabled": true },
+  //    "custom-prettier": {
+  //      "command": ["npx", "prettier", "--write", "$FILE"],
+  //      "environment": { "NODE_ENV": "development" },
+  //      "extensions": [".js", ".ts", ".jsx", ".tsx"]
+  //    }
+  //  },
+
+  // ----------------------------------------------------------------
+  //  PERMISSIONS
+  // ----------------------------------------------------------------
+  //  Werte: "allow" | "ask" | "deny"
+  //  Bei Objekten zählt die LETZTE passende Regel
+  //  => breit zuerst, eng zuletzt.
+  //  "permission": {
+  //    "edit": "ask",
+  //    "bash": { "git *": "allow", "rm -rf *": "deny", "*": "ask" },
+  //    "external_directory": { "~/secrets/**": "deny", "*": "allow" },
+  //    "webfetch": "allow",
+  //    "websearch": "ask"
+  //  },
+
+  // ----------------------------------------------------------------
+  //  TOOLS  (LLM-Tools ein-/ausschalten; deprecated -> permission)
+  // ----------------------------------------------------------------
+  //  "tools": { "write": false, "bash": false },
+
+  // ----------------------------------------------------------------
+  //  REFERENCES & SKILLS
+  // ----------------------------------------------------------------
+  //  "references": {
+  //    "docs": { "path": "../docs", "description": "Produkt-Doku" },
+  //    "sdk": {
+  //      "repository": "owner/sdk",
+  //      "branch": "main",
+  //      "description": "SDK-Interna",
+  //      "hidden": true
+  //    },
+  //    "kürzel": "../andere-doku"     // String-Kurzform
+  //  },
+  //  "skills": {
+  //    "paths": [".opencode/skills"],
+  //    "urls": ["https://example.com/.well-known/skills/"]
+  //  },
+
+  // ----------------------------------------------------------------
+  //  PLUGINS  (npm-Pakete oder lokale Dateien)
+  // ----------------------------------------------------------------
+  //  "plugin": [
+  //    "opencode-helicone-session",
+  //    "opencode-foo@1.2.3",
+  //    "./.opencode/plugins/mein-plugin.ts",
+  //    ["opencode-bar", { "option": "value" }]
+  //  ],
+
+  // ----------------------------------------------------------------
+  //  WATCHER  (Dateien vom Watching ausnehmen)
+  // ----------------------------------------------------------------
+  //  "watcher": { "ignore": ["node_modules/**", "dist/**", ".git/**"] },
+
+  // ----------------------------------------------------------------
+  //  IMAGE-ANHÄNGE  (Auto-Resize / Limits)
+  // ----------------------------------------------------------------
+  //  "attachment": {
+  //    "image": {
+  //      "auto_resize": true,
+  //      "max_width": 2000,
+  //      "max_height": 2000,
+  //      "max_base64_bytes": 5242880
+  //    }
+  //  },
+
+  // ----------------------------------------------------------------
+  //  TOOL-OUTPUT  (Truncation-Limits)
+  // ----------------------------------------------------------------
+  //  "tool_output": { "max_lines": 2000, "max_bytes": 51200 },
+
+  // ----------------------------------------------------------------
+  //  COMPACTION  (Kontext-Kompaktierung)
+  // ----------------------------------------------------------------
+  //  "compaction": {
+  //    "auto": true,
+  //    "prune": false,
+  //    "tail_turns": 2,
+  //    "preserve_recent_tokens": 0,
+  //    "reserved": 10000
+  //  },
+
+  // ----------------------------------------------------------------
+  //  EXPERIMENTAL  (instabil, kann sich ändern)
+  // ----------------------------------------------------------------
+  //  "experimental": {
+  //    "batch_tool": true,
+  //    "openTelemetry": true,
+  //    "mcp_timeout": 30000,
+  //    "primary_tools": ["edit"],
+  //    "continue_loop_on_deny": false,
+  //    "disable_paste_summary": false,
+  //    "policies": [
+  //      { "effect": "deny", "action": "provider.use", "resource": "openai" }
+  //    ]
+  //  },
+
+  // ----------------------------------------------------------------
+  //  DEPRECATED  (nicht mehr verwenden)
+  // ----------------------------------------------------------------
+  //  "mode", "reference", "autoshare", "layout" in opencode.json
+  //  sowie agent-"tools" und "maxSteps" sind deprecated.
+  //  TUI-Einstellungen gehören separat in tui.json / tui.jsonc.
+}

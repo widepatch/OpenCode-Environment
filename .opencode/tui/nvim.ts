@@ -235,36 +235,6 @@ const tui: TuiPlugin = async (api) => {
     return originalShell(parameters)
   }) as unknown as typeof session.shell
 
-  api.slots.register({
-    slots: {
-      session_prompt(props) {
-        return createComponent(api.ui.Prompt, {
-          sessionID: props.session_id,
-          visible: props.visible,
-          disabled: props.disabled,
-          onSubmit: props.on_submit,
-          right: createComponent(api.ui.Slot, {
-            name: "session_prompt_right",
-            session_id: props.session_id,
-          }),
-          ref: (ref: TuiPromptRef | undefined) => {
-            props.ref?.(ref)
-            promptRef = ref
-          },
-        })
-      },
-      home_prompt(props) {
-        return createComponent(api.ui.Prompt, {
-          ref: (ref: TuiPromptRef | undefined) => {
-            props.ref?.(ref)
-            promptRef = ref
-          },
-          right: createComponent(api.ui.Slot, { name: "home_prompt_right" }),
-        })
-      },
-    },
-  })
-
   api.keymap.registerLayer({
     commands: [
       {

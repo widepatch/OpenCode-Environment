@@ -64,6 +64,34 @@ Definiert die zwei Kernabhängigkeiten:
 - **`@opencode-ai/plugin`** – Das Plugin-SDK (Stellt `tool()`, `Plugin`-Typ und Helfer bereit)
 - **`solid-js`** – Reactive UI-Bibliothek für TUI-Plugins
 
+## Tool-System
+
+> Vollständige Dokumentation aller Built-in-Tools: https://opencode.ai/docs/tools
+
+OpenCode lädt Tools aus **vier Quellen** in eine gemeinsame Liste:
+
+| Quelle | Beschreibung |
+|---|---|
+| **Built-in** | Fest in der CLI-Binärdatei (z.B. `bash`, `read`, `write`, `edit`, `webfetch`) |
+| **Custom Tools** | `.ts`-Dateien in `.opencode/tools/` und `~/.config/opencode/tools/` |
+| **Plugins** | `tool`-Exporte aus `.opencode/plugins/*.ts` |
+| **MCP** | Tools von externen MCP-Servern, mit `<server>_` als Präfix (z.B. `sentry_list-issues`) |
+
+### Filterung und Berechtigungen
+
+- **`permission`-Config** (`opencode.json`) steuert mit Glob-Mustern, welche Tools erlaubt (`allow`), verboten (`deny`) oder rückfragepflichtig (`ask`) sind.
+- **`tools`-Config** (deprecated) schaltet Tools global oder pro Agent ein/aus (`true`/`false`).
+- **Agent-spezifische Einschränkungen** überschreiben globale Einstellungen – jeder Agent kann eigene `permission`-/`tools`-Regeln haben.
+- Letzte passende Regel gewinnt (Last-Match-Wins).
+
+### Priorität bei Namenskollisionen
+
+Custom Tools **überschreiben** Built-in-Tools bei gleichem Namen. Ein eigenes `.opencode/tools/bash.ts` ersetzt also das eingebaute `bash`-Tool.
+
+### Für die KI sind alle Tools gleich
+
+Built-in, Custom, Plugin und MCP – die KI sieht nur `name`, `description` und ein JSON-Parameterschema. Wo der Code ausgeführt wird, ist für den Agenten transparent.
+
 ## Konventionen
 
 ### Agenten, Commands, Skills
