@@ -15,9 +15,9 @@ GLOBAL_CONFIG_DIR="$HOME/.config/opencode"
 REPO_URL="https://github.com/widepatch/OpenCode-Environment.git"
 ENV_UPDATED=false
 
-CONFIG_SRC="$ENV_DIR/opencode-widepatch-environment.jsonc"
+CONFIG_SRC="$ENV_DIR/opencode.jsonc"
 CONFIG_DST="$GLOBAL_CONFIG_DIR/opencode.jsonc"
-CONFIG_NEW="$GLOBAL_CONFIG_DIR/opencode-widepatch-environment.jsonc.new"
+CONFIG_NEW="$GLOBAL_CONFIG_DIR/opencode.jsonc.new"
 
 # -------------------------------------------------------------------
 #  Farben
@@ -141,16 +141,16 @@ generate_changelog() {
 
     {
         echo "// ================================================================"
-        echo "//  CHANGELOG — Änderungen an opencode-widepatch-environment.jsonc"
+        echo "//  CHANGELOG — Änderungen an opencode.jsonc"
         echo "//  Generiert: $(date '+%Y-%m-%d %H:%M:%S')"
         echo "//"
         echo "//  Zum Vergleichen mit deiner aktuellen Config:"
-        echo "//    diff ~/.config/opencode/opencode.jsonc ~/.config/opencode/opencode-widepatch-environment.jsonc.new"
+        echo "//    diff ~/.config/opencode/opencode.jsonc ~/.config/opencode/opencode.jsonc.new"
         echo "//"
 
         if [ -n "$old_head" ] && [ -n "$new_head" ] && [ "$old_head" != "$new_head" ]; then
             local log
-            log="$(git -C "$ENV_DIR" log --oneline --no-decorate "$old_head..$new_head" -- "opencode-widepatch-environment.jsonc" 2>/dev/null || true)"
+            log="$(git -C "$ENV_DIR" log --oneline --no-decorate "$old_head..$new_head" -- "opencode.jsonc" 2>/dev/null || true)"
             if [ -n "$log" ]; then
                 echo "//  Commits die diese Config-Datei betreffen:"
                 echo "$log" | while IFS= read -r line; do

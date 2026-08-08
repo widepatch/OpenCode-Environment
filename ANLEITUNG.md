@@ -8,7 +8,7 @@ Detaillierte Erklärung aller neu angelegten Dateien und wie sie zusammenspielen
 
 | Datei | Zweck |
 |---|---|
-| `opencode-widepatch-environment.jsonc` | Globale OpenCode-Konfiguration (umbenannt von `opencode.jsonc`) |
+| `opencode.jsonc` | Globale OpenCode-Konfiguration |
 | `install-environment.sh` | Installationsskript — richtet das Environment systemweit ein |
 | `.opencode-local-override.jsonc` | Template für Projekt-spezifische Overrides der globalen Config |
 | `EVALUATION-and-GOAL.md` | Architektur-Dokumentation & Design-Entscheidungen |
@@ -16,13 +16,9 @@ Detaillierte Erklärung aller neu angelegten Dateien und wie sie zusammenspielen
 
 ---
 
-## `opencode-widepatch-environment.jsonc`
+## `opencode.jsonc`
 
-**Warum umbenannt?**
-
-Die Datei hiess vorher `opencode.jsonc`. OpenCode sucht beim Start im aktuellen Verzeichnis nach `opencode.json`/`opencode.jsonc` und traversiert hoch bis zum nächsten Git-Root. Wäre dieses Repo selbst das Arbeitsverzeichnis, würde OpenCode die Datei als **Projekt-Config** laden — und dann **mit der globalen Config mergen**, die identisch ist. Das führt zu doppelten/unerwarteten Einträgen.
-
-Durch die Umbenennung auf einen **nicht-standardisierten Namen** wird dieser Autodetection-Mechanismus umgangen. Die Datei wird ausschliesslich über den Symlink `~/.config/opencode/opencode.jsonc` → `~/.opencode-env/opencode-widepatch-environment.jsonc` geladen — also nur an der globalen Config-Position, wo sie hingehört.
+Die Datei heisst `opencode.jsonc`. OpenCode sucht beim Start im aktuellen Verzeichnis nach `opencode.json`/`opencode.jsonc` und traversiert hoch bis zum nächsten Git-Root. Die Datei wird über den Symlink `~/.config/opencode/opencode.jsonc` → `~/.opencode-env/opencode.jsonc` geladen — also an der globalen Config-Position, wo sie hingehört.
 
 **Inhalt:**
 - `"model"`: Standard-KI-Modell (z.B. `"anthropic/claude-sonnet-4-5"`)
@@ -72,7 +68,7 @@ Durch die Umbenennung auf einen **nicht-standardisierten Namen** wird dieser Aut
 4. **Prüft, ob `~/.config/opencode/opencode.jsonc` bereits existiert**
    - **Nein:** Erstellt Symlink direkt → fertig
    - **Ja:** Interaktive Rückfrage: *„Alte Config behalten?“* [j/N]
-     - **Ja (alte Config behalten):** Die neue Config wird als `opencode-widepatch-environment.jsonc.new` neben der alten abgelegt — inklusive Changelog-Kommentar mit Git-Log der Config-Änderungen. Der existierende Symlink bleibt unangetastet. Der User kann dann manuell mit `diff` vergleichen und mergen.
+           - **Ja (alte Config behalten):** Die neue Config wird als `opencode.jsonc.new` neben der alten abgelegt — inklusive Changelog-Kommentar mit Git-Log der Config-Änderungen. Der existierende Symlink bleibt unangetastet. Der User kann dann manuell mit `diff` vergleichen und mergen.
      - **Nein (überschreiben):** Zweite Rückfrage: *„Bestehenden Symlink/Datei mit neuer Config überschreiben?“* [J/n]
        - **Ja (Recommended):** `ln -sf` überschreibt den Symlink
         - **Nein:** Script erklärt, warum der Symlink nötig ist und wie er manuell angelegt werden kann — bricht dann mit Exit-Code 1 ab
@@ -153,19 +149,8 @@ cd OpenCode-Environment
                     ┌───────────────────┼───────────────────┐
                     ▼                   ▼                   ▼
     ┌──────────────────────┐ ┌──────────────────┐ ┌──────────────────────┐
-    │ opencode-widepatch-  │ │ .opencode/       │ │ .opencode-local-     │
+    │ opencode.jsonc       │ │ .opencode/       │ │ .opencode-local-     │
     │ environment.jsonc    │ │ agents/          │ │ override.jsonc       │
-    │                      │ │ commands/        │ │                      │
-    │ (globale Config)     │ │ tools/           │ │ (Template für User)  │
-    │         │            │ │ skills/          │ │         │            │
-    │         ▼            │ │ plugins/         │ │         ▼            │
-    │  ~/.config/opencode/ │ │ mcp/             │ │  ./projekt/           │
-    │  opencode.jsonc      │ │         │        │ │  opencode.jsonc       │
-    │  (Symlink)           │ │         ▼        │ │  (Projekt-Override)   │
-    └──────────────────────┘ │ $OPENCODE_       │ └──────────────────────┘
-                             │ CONFIG_DIR       │
-                             │ zeigt hierher    │
-                             └──────────────────┘
 
 OpenCode lädt:
   1. ~/.config/opencode/opencode.jsonc     (globale Config, merge)
