@@ -1,0 +1,113 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // ====================================================================
+  //  .opencode-local-override.jsonc — Projekt-spezifische Overrides
+  //
+  //  Kopiere diese Datei als "opencode.jsonc" in dein Projekt-Root
+  //  und passe sie an. Sie überschreibt/addiert Einstellungen zur
+  //  globalen opencode-widepatch-environment.jsonc.
+  //
+  //  Config Merging — spätere Quelle überschreibt frühere:
+  //    1. Remote     (.well-known/opencode)
+  //    2. Global     (~/.config/opencode/opencode.jsonc) ← Environment
+  //    3. Projekt    (./opencode.jsonc)                   ← diese Datei
+  //    4. .opencode  (./.opencode/)                       ← lokale Erweiterungen
+  //
+  //  Docs: https://opencode.ai/docs/config/
+  // ====================================================================
+
+  // ----------------------------------------------------------------
+  //  MCP-SERVER  (aktivieren / deaktivieren / hinzufügen)
+  // ----------------------------------------------------------------
+  // "mcp": {
+  //   // Global aktive MCPs deaktivieren:
+  //   "sentry":    { "enabled": false },
+  //   "context7":  { "enabled": false },
+  //
+  //   // Projekt-spezifischen MCP hinzufügen:
+  //   "projekt-pg": {
+  //     "type": "local",
+  //     "command": ["npx", "-y", "@anthropic/server-postgres"],
+  //     "enabled": true,
+  //     "environment": {
+  //       "DATABASE_URL": "{env:DATABASE_URL}"
+  //     }
+  //   },
+  //
+  //   // Remote MCP mit OAuth:
+  //   "projekt-jira": {
+  //     "type": "remote",
+  //     "url": "https://jira.example.com/mcp",
+  //     "oauth": {}
+  //   }
+  // },
+
+  // ----------------------------------------------------------------
+  //  TOOLS  (bestimmte Tools/MCPs deaktivieren)
+  // ----------------------------------------------------------------
+  // "tools": {
+  //   // Alle Tools eines MCP-Servers ausschalten (Glob):
+  //   "sentry_*":    false,
+  //   "context7_*":  false
+  // },
+
+  // ----------------------------------------------------------------
+  //  MODELL
+  // ----------------------------------------------------------------
+  // "model": "anthropic/claude-sonnet-4-5",
+  // "small_model": "anthropic/claude-haiku-4-5",
+
+  // ----------------------------------------------------------------
+  //  PERMISSIONS  (pro Projekt einschränken)
+  // ----------------------------------------------------------------
+  // "permission": {
+  //   // Alle Edits bestätigen lassen:
+  //   "edit": "ask",
+  //   // Bash-Commands bestätigen, Git-Commands erlauben:
+  //   "bash": {
+  //     "git *": "allow",
+  //     "npm test*": "allow",
+  //     "*": "ask"
+  //   },
+  //   // Externe Verzeichnisse:
+  //   "external_directory": {
+  //     "/tmp/*": "allow",
+  //     "*": "deny"
+  //   },
+  //   "webfetch": "ask"
+  // },
+
+  // ----------------------------------------------------------------
+  //  INSTRUCTIONS  (pro Projekt)
+  // ----------------------------------------------------------------
+  // "instructions": [
+  //   "AGENTS.md",
+  //   "docs/style.md",
+  //   ".cursor/rules/*.md"
+  // ],
+
+  // ----------------------------------------------------------------
+  //  AGENTS  (pro Projekt)
+  // ----------------------------------------------------------------
+  // "agent": {
+  //   "projekt-reviewer": {
+  //     "description": "Reviewt Code für Projekt-spezifische Konventionen",
+  //     "mode": "subagent",
+  //     "model": "anthropic/claude-haiku-4-5",
+  //     "prompt": "Du reviewst Code in diesem Projekt. Achte auf …"
+  //   }
+  // },
+
+  // ----------------------------------------------------------------
+  //  LOKALES .opencode/ VERZEICHNIS
+  // ----------------------------------------------------------------
+  //  Zusätzlich zur opencode.jsonc kann jedes Projekt ein .opencode/
+  //  Verzeichnis mit agents/, commands/, skills/, tools/, plugins/
+  //  anlegen. Diese werden mit dem globalen Environment gemerged.
+  //
+  //  Beispiel:
+  //    .opencode/
+  //    ├── agents/projekt-agent.md
+  //    ├── commands/deploy.md
+  //    └── skills/projekt-konvention/SKILL.md
+}
