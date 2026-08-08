@@ -5,7 +5,7 @@
   //
   //  Kopiere diese Datei als "opencode.jsonc" in dein Projekt-Root
   //  und passe sie an. Sie überschreibt/addiert Einstellungen zur
-  //  globalen opencode-widepatch-environment.jsonc.
+  //  globalen opencode.jsonc.
   //
   //  Config Merging — spätere Quelle überschreibt frühere:
   //    1. Remote     (.well-known/opencode)
