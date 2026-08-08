@@ -1,32 +1,58 @@
 # OpenCode-Environment
 
-Dies ist eine OpenCode-Projektumgebung (`opencode.ai`) – ein KI-gestützter Coding-Assistant mit Plugin-Architektur. Die Konfiguration und Erweiterungen werden deklarativ über Dateien im Projektverzeichnis gesteuert.
+Globale OpenCode-Umgebung (`opencode.ai`) — lädt Agents, Tools, Skills, MCP-Server und Konfiguration zentral in alle Projekte.
+
+## Installation
+
+```bash
+git clone https://github.com/widepatch/OpenCode-Environment.git
+cd OpenCode-Environment
+./install-environment.sh
+```
+
+Das Skript installiert das Environment nach `~/.opencode-env/` und erstellt einen Symlink nach `~/.config/opencode/opencode.jsonc`. Am Ende zeigt es die nötige Umgebungsvariable an, die in die Shell-RC eingetragen werden muss:
+
+```bash
+export OPENCODE_CONFIG_DIR="$HOME/.opencode-env/.opencode"
+```
+
+Für Updates:
+```bash
+cd ~/.opencode-env && git pull && git submodule update --init --recursive
+```
+
+### Projekt-Overrides
+
+Projekte können mit einer eigenen `opencode.jsonc` und/oder `.opencode/` globale Einstellungen überschreiben. Template: `.opencode-local-override.jsonc` in diesem Repo.
 
 ## Projektstruktur
 
 ```
 .
-├── opencode.json                     # Hauptkonfiguration von OpenCode
-├── opencode.example.json             # Vollständiges JSON-Schema als Referenz
-├── tui.json                          # Konfiguration des Terminal-UI (TUI)
-├── tui.example.json                  # Vollständiges TUI-JSON-Schema als Referenz
+├── opencode-widepatch-environment.jsonc  # Globale OpenCode-Konfiguration (→ ~/.config/opencode/opencode.jsonc)
+├── opencode.example.json                # Vollständiges JSON-Schema als Referenz
+├── tui.json                             # Konfiguration des Terminal-UI (TUI)
+├── tui.example.json                     # Vollständiges TUI-JSON-Schema als Referenz
+├── install-environment.sh               # Installationsskript (→ ~/.opencode-env/)
+├── .opencode-local-override.jsonc       # Template für Projekt-spezifische Overrides
 │
-└── .opencode/                        # Erweiterungen und Kernkonfiguration
-    ├── package.json                  # Abhängigkeiten: @opencode-ai/plugin, solid-js
-    ├── .gitignore                    # Ignoriert node_modules, lockfiles, .gitignore
+└── .opencode/                           # Erweiterungen und Kernkonfiguration
+    ├── package.json                     # Abhängigkeiten: @opencode-ai/plugin, solid-js
+    ├── .gitignore                       # Ignoriert node_modules, lockfiles, .gitignore
     │
-    ├── agents/                       # Eigene KI-Agenten
-    ├── commands/                     # Eigene Slash-Commands
-    ├── plugins/                      # TypeScript-Plugins (Bündel von Tools/Hooks)
-    ├── skills/                       # Wiederverwendbare Skill-Anleitungen
-    ├── tools/                        # Einzelne TypeScript-Tools
-    └── tui/                          # TUI-Erweiterungen (Terminal-UI-Plugins)
+    ├── agents/                          # Eigene KI-Agenten
+    ├── commands/                        # Eigene Slash-Commands
+    ├── mcp/                             # MCP-Server (Git-Submodule)
+    ├── plugins/                         # TypeScript-Plugins (Bündel von Tools/Hooks)
+    ├── skills/                          # Wiederverwendbare Skill-Anleitungen
+    ├── tools/                           # Einzelne TypeScript-Tools
+    └── tui/                             # TUI-Erweiterungen (Terminal-UI-Plugins)
 ```
 
 ## Dateibeschreibung
 
-### `opencode.json`
-Die aktive OpenCode-Konfiguration. Definiert u.a.:
+### `opencode-widepatch-environment.jsonc`
+Die globale OpenCode-Konfiguration. Wird via Symlink als `~/.config/opencode/opencode.jsonc` geladen und gilt in allen Projekten (kann projekt-lokal überschrieben werden). Definiert u.a.:
 - **`model`** – Standard-KI-Modell (z.B. `"anthropic/claude-sonnet-4-5"`)
 - **`server.port`** – Port für den OpenCode-Server
 - **`autoupdate`** – Automatische Updates (`true` / `false` / `"notify"`)
@@ -45,6 +71,12 @@ Konfiguration des Terminal User Interface:
 
 ### `tui.example.json`
 Das vollständige Schema für `tui.json` mit allen konfigurierbaren Tastaturkürzeln und Theme-Optionen.
+
+### `install-environment.sh`
+Installiert das Environment nach `~/.opencode-env/`, initialisiert Submodule, installiert npm-Abhängigkeiten und erstellt den globalen Config-Symlink. Zeigt am Ende die nötige Umgebungsvariable an.
+
+### `.opencode-local-override.jsonc`
+Template für Projekt-spezifische Overrides. Als `opencode.jsonc` im Projekt-Root ablegen und anpassen — überschreibt/addiert Einstellungen zur globalen Konfiguration (MCPs, Tools, Permissions, Modell, Agents, Instructions).
 
 ### `.opencode/`
 Enthält alle Erweiterungen des Projekts. Jeder Unterordner hat einen eigenen Zweck:

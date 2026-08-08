@@ -1,88 +1,97 @@
-# EVALUATION & GOAL — Project-Dir und Provisioning
+# OpenCode-Environment — Architektur & Goal
 
-Ziel: Das OpenCode-Environment-Repo so nutzen, dass ich in **beliebigem Projekt-X**
-eine konsistente OpenCode-Umgebung habe — mit MCP-Servern, Tools, Konfiguration.
-
----
-
-## Zwei Grundansätze
-
-### A) Global Install (One Clone)
-
-Einmal clonen, z.B. nach `~/.opencode-env/`. OpenCode weiss wo es liegt.
+## Architektur
 
 ```
-~/Projects/projekt-a/     ← opencode liest ~/.opencode-env/opencode.jsonc
-~/Projects/projekt-b/     ← opencode liest ~/.opencode-env/opencode.jsonc
+~/.opencode-env/                                   ← git clone dieses Repos
+├── opencode-widepatch-environment.jsonc           ← globale Konfiguration
+├── .opencode/                                     ← globale Extensions
+│   ├── agents/          (Agent-Definitionen)
+│   ├── commands/        (Slash-Commands)
+│   ├── tools/           (Custom Tools in TS)
+│   ├── skills/          (Skill-Anleitungen)
+│   ├── plugins/         (Plugin-Bündel)
+│   ├── mcp/             (MCP-Server via Submodule)
+│   └── ...
+├── install-environment.sh                         ← Installationsskript
+└── .opencode-local-override.jsonc                 ← Template für Projekt-Overrides
+
+~/.config/opencode/opencode.jsonc  → symlink → ~/.opencode-env/opencode-widepatch-environment.jsonc
+$OPENCODE_CONFIG_DIR              = ~/.opencode-env/.opencode
 ```
 
-| Pro | Contra |
+## Ansatz: Global mit `OPENCODE_CONFIG_DIR`
+
+**Warum dieser Ansatz:**
+- Einmal installiert, alle Projekte profitieren
+- Keine Dateien in Projekt-Repos kopieren nötig
+- Globale Config kann projekt-spezifisch überschrieben werden (OpenCode Config Merging)
+- `OPENCODE_CONFIG_DIR` verweist direkt auf das `.opencode/`-Verzeichnis des Environment-Repos
+- Der Dateiname `opencode-widepatch-environment.jsonc` verhindert Kollisionen mit Projekt-lokalen `opencode.jsonc`
+
+**Config Merging (OpenCode-native, später überschreibt früher):**
+
+| Prio | Quelle |
 |---|---|
-| Kein Clone pro Projekt | Globale Config = gleiche MCPs/Tools überall |
-| Einmal aufsetzen | Weniger flexibel (projekt-spezifische MCPs schwieriger) |
-| Kein `.gitignore`-Eintrag nötig | Pfade zu Submodulen müssen absolut sein |
+| 1 | Remote Config (`.well-known/opencode`) |
+| 2 | `~/.config/opencode/opencode.jsonc` ← **global (unser Environment)** |
+| 3 | `OPENCODE_CONFIG` env var |
+| 4 | `./opencode.jsonc` ← **projekt-spezifische Overrides** |
+| 5 | `./.opencode/` ← **projekt-spezifische Erweiterungen** |
+| 6 | `OPENCODE_CONFIG_CONTENT` env var |
+| 7 | Managed Config |
 
-### B) Per-Project Clone (Provisioning)
+→ Projekt-Einstellungen überschreiben/ergänzen die globalen aus dem Environment.
 
-In jedes Projekt clonen + per Skript einrichten.
+**`OPENCODE_CONFIG_DIR`:**
+Dieser Env-Var sagt OpenCode, wo es nach `agents/`, `commands/`, `tools/`, `skills/`, `plugins/` suchen soll.
+Wenn gesetzt, wird dieses Verzeichnis **statt** des lokalen `.opencode/` gelesen (und merged mit einem allfälligen lokalen `.opencode/`).
 
-```
-~/Projects/projekt-a/
-├── OpenCode-Environment/   ← git clone
-├── .opencode/
-│   └── tools/              ← symlinks oder kopiert
-├── opencode.jsonc          ← kopiert/verlinkt
-├── .gitignore              ← enthält "OpenCode-Environment/"
-└── ...
-```
-
-| Pro | Contra |
-|---|---|
-| Projekt-spezifische MCPs | Clone pro Projekt (Speicher, Wartung) |
-| Self-contained (Repo + Config = eine Einheit) | init.sh braucht Logik |
-| Andere Entwickler können es mitclonen | `.gitignore`-Eintrag nicht vergessen |
-
----
-
-## Die Skripte
-
-### `init.sh` (Per-Project)
-
-Was es tun soll:
-
-1. Prüfen ob wir in einem Git-Repo sind
-2. `./OpenCode-Environment/` in die `.gitignore` des Projekts eintragen
-3. `opencode.jsonc` ins Projektverzeichnis kopieren/symlinken
-4. `.opencode/tools/` anlegen (symlinks auf `OpenCode-Environment/.opencode/tools/`)
-5. Optional: MCP-Submodule initialisieren (`git submodule update --init`)
-6. Optional: `npm install` in jedem MCP-Server ausführen
-7. Erfolgsmeldung mit nächsten Schritten
+## Installation (Einmalig)
 
 ```bash
-./OpenCode-Environment/init.sh
+git clone https://github.com/widepatch/OpenCode-Environment.git
+cd OpenCode-Environment
+./install-environment.sh
 ```
 
-### `update.sh`
+Das Skript:
+1. Cloned/synct das Repo nach `~/.opencode-env/`
+2. Initialisiert Git-Submodule (MCPs)
+3. Führt `npm install` in den MCP-Servern aus
+4. Erstellt Symlink `~/.config/opencode/opencode.jsonc` → `~/.opencode-env/opencode-widepatch-environment.jsonc`
+5. Zeigt die nötige `OPENCODE_CONFIG_DIR`-Zeile für die Shell-RC an
 
-1. `git pull` im OpenCode-Environment
-2. Submodule updaten
-3. Ggf. `npm install`/`npm run build` in MCPs
+**Der User muss dann einmalig in seine Shell-RC eintragen:**
+```bash
+export OPENCODE_CONFIG_DIR="$HOME/.opencode-env/.opencode"
+```
 
----
+## Projekt-Overrides
 
-## Offene Fragen
+Jedes Projekt kann eine eigene `opencode.jsonc` und/oder `.opencode/` haben.
+Das Template `.opencode-local-override.jsonc` im Environment-Repo zeigt alle Möglichkeiten.
 
-- **Symlinks oder Kopieren?** Symlinks = Änderungen im Environment landen sofort im Projekt. Kopieren = stabil, aber manuelles Sync.
-- **Globale vs. Projekt-spezifische MCPs?** Soll jedes Projekt eigene MCPs haben oder alle die gleichen?
-- **Wo liegt das Environment?** `./OpenCode-Environment/` (relativ) oder `/pfad/zum/env/` (absolut)?
-- **Submodul oder normaler Clone?** Wenn das Projekt schon ein Git-Repo ist, will ich dann ein Submodul? Oder einfach ignoriert per `.gitignore`?
-- **opencode.jsonc** — gibt es einen globalen Config-Pfad den opencode automatisch liest? (`~/.config/opencode/`?)
+Typische Overrides:
+- **MCPs de-/aktivieren**: `"mcp": { "sentry": { "enabled": false } }`
+- **Tools filtern**: `"tools": { "sentry_*": false }`
+- **Modell anpassen**: `"model": "anthropic/claude-sonnet-4-5"`
+- **Permissions**: `"permission": { "bash": "ask" }`
 
----
+## Update
 
-## Nächste Schritte
+```bash
+cd ~/.opencode-env && git pull && git submodule update --init --recursive
+```
 
-- [ ] opencode-Doku lesen: Unterstützt opencode einen globalen Config-Pfad?
-- [ ] init.sh schreiben (Minimalversion: .gitignore-Eintrag + opencode.jsonc kopieren)
-- [ ] Entscheidung A vs. B treffen
-- [ ] Test: leeres Projekt, clonen, init.sh ausführen, opencode starten
+Alternativ das `install-environment.sh`-Skript erneut ausführen (es erkennt das existierende Verzeichnis und updated nur).
+
+## Design-Entscheidungen
+
+| Frage | Entscheidung |
+|---|---|
+| Global vs. Per-Project | Global via `OPENCODE_CONFIG_DIR`, Projekt über lokale `opencode.jsonc`/`.opencode/` overriden |
+| Config-Dateiname | `opencode-widepatch-environment.jsonc` — vermeidet Konflikte mit Projekt-eigenen `opencode.jsonc` |
+| Symlink oder Kopieren | Symlink `~/.config/opencode/opencode.jsonc` → `~/.opencode-env/opencode-widepatch-environment.jsonc` |
+| Submodul oder Clone | Normales Git-Clone des Environment-Repos; MCPs als Submodul innerhalb des Repos |
+| `OPENCODE_CONFIG_DIR` | Zeigt auf `.opencode/` des Environment-Repos; User setzt die Variable selbst |
