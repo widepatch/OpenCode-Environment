@@ -2,13 +2,10 @@ import { createComponent } from "solid-js"
 import { spawn } from "node:child_process"
 import { statSync, watch } from "node:fs"
 import path from "node:path"
-import { pathToFileURL } from "node:url"
 
-import type { TuiPlugin, TuiPluginApi, TuiPromptInfo, TuiPromptRef } from "@opencode-ai/plugin/tui"
+import type { TuiPlugin, TuiPluginApi } from "@opencode-ai/plugin/tui"
 
-let promptRef: TuiPromptRef | undefined
-
-type Attached = { file: string; partIndex: number; mention: string }
+type Attached = { file: string; mention: string }
 let attached: Attached | undefined
 
 function projectRoot(api: TuiPluginApi): string {
@@ -78,11 +75,10 @@ function isFile(file: string): boolean {
 }
 
 function attachFile(api: TuiPluginApi, file: string) {
-  const ref = promptRef
-  if (!ref || !isFile(file)) {
+  if (!isFile(file)) {
     api.ui.toast({
       title: "nvim",
-      message: ref ? "Datei nicht gefunden" : "Kein Prompt geöffnet",
+      message: "Datei nicht gefunden",
       variant: "error",
     })
     return
@@ -90,51 +86,16 @@ function attachFile(api: TuiPluginApi, file: string) {
   const root = projectRoot(api)
   const rel = path.relative(root, file).split(path.sep).join("/")
   const mention = `@${rel}`
-  const current = ref.current
-  const parts = current?.parts ?? []
-  const existing = attached && attached.file === file ? attached : undefined
 
-  let input = current?.input ?? ""
-  if (existing) {
-    input = stripMention(input, existing.mention)
-  }
-  input = input.trim()
-  const start = input.length > 0 ? input.length + 1 : 0
-  const appended = `${input}${input ? " " : ""}${mention}`
-  const filePart = {
-    type: "file",
-    mime: "text/plain",
-    filename: rel,
-    url: pathToFileURL(file).href,
-    source: {
-      type: "file",
-      path: rel,
-      text: { start, end: start + mention.length, value: mention },
-    },
-  }
+  api.client.tui.appendPrompt({ text: ` ${mention}` })
 
-  const info: TuiPromptInfo = {
-    input: appended,
-    parts: existing
-      ? parts.map((part, index) => (index === existing.partIndex ? filePart : part))
-      : [...parts, filePart],
-  }
-  ref.set(info)
-  const partIndex = existing ? existing.partIndex : info.parts.length - 1
-  attached = { file, partIndex, mention }
+  const existing = attached && attached.file === file
+  attached = { file, mention }
   api.ui.toast({
     title: "nvim",
     message: existing ? `Aktualisiert: ${rel}` : `Angehängt: ${rel}`,
     variant: "success",
   })
-}
-
-function stripMention(input: string, mention: string): string {
-  const index = input.lastIndexOf(mention)
-  if (index === -1) return input
-  const before = input.slice(0, index).trimEnd()
-  const after = input.slice(index + mention.length).trimStart()
-  return `${before}${before && after ? " " : ""}${after}`.trim()
 }
 
 function fileSignature(file: string): string | undefined {
@@ -178,10 +139,6 @@ function watchFile(api: TuiPluginApi, file: string, onChange: () => void): () =>
 }
 
 function openInNvimAndTrack(api: TuiPluginApi, files: string[]) {
-  if (files.length === 0) {
-    void runNvim(api, [])
-    return
-  }
   const target = files[0]
   const stopWatching = watchFile(api, target, () => attachFile(api, target))
   void runNvim(api, files).then(() => {
@@ -215,6 +172,16 @@ function handleShellNvim(api: TuiPluginApi, command: string) {
     .trim()
     .split(/\s+/)
     .filter((arg) => arg && !arg.startsWith("-"))
+
+  if (args.length === 0) {
+    api.ui.toast({
+      title: "nvim",
+      message: "Bitte gib einen Dateinamen an, z.B. !nvim datei.md",
+      variant: "error",
+    })
+    return
+  }
+
   const files = args.map((arg) => path.resolve(root, arg))
   openInNvimAndTrack(api, files)
 }
