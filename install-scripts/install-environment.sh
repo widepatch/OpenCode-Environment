@@ -19,6 +19,10 @@ CONFIG_SRC="$ENV_DIR/opencode.jsonc"
 CONFIG_DST="$GLOBAL_CONFIG_DIR/opencode.jsonc"
 CONFIG_NEW="$GLOBAL_CONFIG_DIR/opencode.jsonc.new"
 
+TUI_SRC="$ENV_DIR/tui.json"
+TUI_DST="$GLOBAL_CONFIG_DIR/tui.json"
+TUI_NEW="$GLOBAL_CONFIG_DIR/tui.json.new"
+
 # -------------------------------------------------------------------
 #  Farben
 # -------------------------------------------------------------------
@@ -226,6 +230,35 @@ setup_config_symlink() {
 }
 
 # -------------------------------------------------------------------
+#  4b. Symlink für TUI-Config erstellen / verwalten
+# -------------------------------------------------------------------
+setup_tui_symlink() {
+    mkdir -p "$GLOBAL_CONFIG_DIR"
+
+    if [ -e "$TUI_DST" ] || [ -L "$TUI_DST" ]; then
+        say "TUI-Config existiert bereits: $TUI_DST"
+
+        if confirm "Alte TUI-Config behalten? (Neue wird als .new abgelegt)" "n"; then
+            say "Lege neue TUI-Config als ${BOLD}$(basename "$TUI_NEW")${NC} ab."
+            cp "$TUI_SRC" "$TUI_NEW"
+            info "Vergleiche alte und neue TUI-Config mit:"
+            info "  diff $TUI_DST $TUI_NEW"
+            info "Bei Gefallen manuell ersetzen:"
+            info "  cp $TUI_NEW $TUI_DST"
+        elif confirm "Bestehenden Symlink/Datei mit neuer TUI-Config überschreiben?" "y"; then
+            say "Überschreibe $TUI_DST"
+            ln -sf "$TUI_SRC" "$TUI_DST"
+        else
+            warn "TUI-Config nicht verlinkt — manuell einrichten mit:"
+            info "  ln -sf $TUI_SRC $TUI_DST"
+        fi
+    else
+        say "Erstelle Symlink: $TUI_DST → $TUI_SRC"
+        ln -sf "$TUI_SRC" "$TUI_DST"
+    fi
+}
+
+# -------------------------------------------------------------------
 #  5. Abschluss-Info
 # -------------------------------------------------------------------
 print_instructions() {
@@ -242,7 +275,7 @@ print_instructions() {
     echo ""
     echo -e "  ${YELLOW}→${NC} Template für Projekt-Overrides:"
     echo ""
-    echo -e "    ${BOLD}$ENV_DIR/.opencode-local-override.jsonc${NC}"
+    echo -e "    ${BOLD}$ENV_DIR/opencode-local-override.jsonc${NC}"
     echo ""
 }
 
@@ -266,9 +299,11 @@ main() {
         install_dependencies
     fi
 
-    # 3. Symlink
+    # 3. Symlinks
     echo ""
     setup_config_symlink
+    echo ""
+    setup_tui_symlink
 
     # 4. Abschluss
     print_instructions

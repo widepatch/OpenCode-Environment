@@ -127,12 +127,13 @@ An dieser Stelle ist es wichtig zu verstehen, was ein Agent, ein Command und ein
 
 Installiert dieses Repo als zentrale, systemweite OpenCode-Umgebung nach `~/.opencode-env/`.
 
-Das Skript arbeitet in vier Schritten:
+Das Skript arbeitet in fünf Schritten:
 
 1. **Clone / Update** — Clont das Repo nach `~/.opencode-env/`. Existiert es bereits, wird interaktiv ein `git pull` angeboten.
 2. **Submodule + npm install** — Initialisiert Git-Submodule und installiert npm-Abhängigkeiten für MCP-Server und das Plugin-SDK.
-3. **Symlink** — Erstellt `~/.config/opencode/opencode.jsonc` → `~/.opencode-env/opencode.jsonc`. Existiert bereits eine Config, wird interaktiv gefragt: Alte Config behalten? Dann wird die neue als `.new` abgelegt (mit Changelog), und du kannst selbst mit `diff` vergleichen.
-4. **Abschluss-Info** — Zeigt die `OPENCODE_CONFIG_DIR`-Zeile für deine Shell-RC und den Pfad zum Override-Template.
+3. **Symlink opencode.jsonc** — Erstellt `~/.config/opencode/opencode.jsonc` → `~/.opencode-env/opencode.jsonc`. Existiert bereits eine Config, wird interaktiv gefragt: Alte Config behalten? Dann wird die neue als `.new` abgelegt (mit Changelog), und du kannst selbst mit `diff` vergleichen.
+4. **Symlink tui.json** — Verlinkt `~/.config/opencode/tui.json` → `~/.opencode-env/tui.json` (interaktiv, bricht aber nicht ab).
+5. **Abschluss-Info** — Zeigt die `OPENCODE_CONFIG_DIR`-Zeile für deine Shell-RC und den Pfad zum Override-Template.
 
 ```bash
 ./install-scripts/install-environment.sh
