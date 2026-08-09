@@ -1,0 +1,7 @@
+{
+  "type": "module",
+  "dependencies": {
+    "@opencode-ai/plugin": "1.18.14",
+    "solid-js": "1.9.10"
+  }
+}
