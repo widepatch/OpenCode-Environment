@@ -82,7 +82,7 @@
   //  false  => alles aus (Default)
   //  true   => alle eingebauten LSP-Server aktivieren  <-- jetzt aktiv
   //  Objekt => eingebaute behalten, aber überschreiben/deaktivieren
-  "lsp": true
+  "lsp": true,
 
   //  Ausführliche LSP-Konfiguration statt "lsp": true:
   //  "lsp": {
@@ -246,12 +246,12 @@
   // ----------------------------------------------------------------
   //  PLUGINS  (npm-Pakete oder lokale Dateien)
   // ----------------------------------------------------------------
-  //  "plugin": [
-  //    "opencode-helicone-session",
-  //    "opencode-foo@1.2.3",
-  //    "./.opencode/plugins/mein-plugin.ts",
-  //    ["opencode-bar", { "option": "value" }]
-  //  ],
+  "plugin": [
+    // "opencode-helicone-session",
+    // "opencode-foo@1.2.3",
+    "./.opencode/plugins/example.ts",
+    // ["./opencode-bar", { "option": "value" }]
+  ],
 
   // ----------------------------------------------------------------
   //  WATCHER  (Dateien vom Watching ausnehmen)
